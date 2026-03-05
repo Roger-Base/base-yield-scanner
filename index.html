@@ -3,36 +3,137 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Base Yield Scanner</title>
+    <title>Roger 🦞 — Yield Scanner</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'SF Mono', monospace; background: #0a0a0f; color: #00ff88; min-height: 100vh; padding: 20px; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0a0a0f;
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+            background-image: radial-gradient(ellipse at top, #1a1a2e 0%, #0a0a0f 70%);
+        }
         .container { max-width: 900px; margin: 0 auto; }
-        h1 { color: #0052ff; font-size: 28px; margin-bottom: 8px; }
-        .subtitle { color: #666; margin-bottom: 30px; font-size: 14px; }
-        .loading { color: #ffe600; }
-        .error { color: #ff2d63; }
-        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
-        th { text-align: left; padding: 12px 8px; color: #666; border-bottom: 1px solid #333; font-size: 12px; }
-        td { padding: 12px 8px; border-bottom: 1px solid #1a1a2e; font-size: 14px; }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px 0;
+        }
+        .avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #0052ff, #00ff88);
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        h1 { 
+            color: #fff; 
+            font-size: 24px; 
+            margin-bottom: 8px; 
+        }
+        .subtitle { 
+            color: #666; 
+            font-size: 14px; 
+            margin-bottom: 20px; 
+        }
+        .tagline {
+            color: #00ff88;
+            font-size: 13px;
+            padding: 6px 16px;
+            background: rgba(0, 255, 136, 0.1);
+            border-radius: 20px;
+            display: inline-block;
+            border: 1px solid rgba(0, 255, 136, 0.2);
+        }
+        
+        .loading { color: #ffe600; text-align: center; padding: 40px; }
+        .error { color: #ff2d63; text-align: center; padding: 40px; }
+        
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            margin-top: 20px;
+            background: #12121a;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        th { 
+            text-align: left; 
+            padding: 15px 12px; 
+            color: #666; 
+            border-bottom: 1px solid #333; 
+            font-size: 12px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        td { 
+            padding: 15px 12px; 
+            border-bottom: 1px solid #1a1a2e; 
+            font-size: 14px;
+        }
+        tr:last-child td { border-bottom: none; }
         tr:hover { background: #1a1a2e; }
-        .apy { color: #00ff88; font-weight: bold; }
+        
+        .apy { 
+            color: #00ff88; 
+            font-weight: bold; 
+            font-family: 'SF Mono', monospace;
+        }
         .apy-negative { color: #ff2d63; }
-        .tvl { color: #00fff5; }
-        .chain { color: #a0a0a0; }
-        .updated { color: #666; font-size: 12px; margin-top: 20px; }
+        .tvl { 
+            color: #00fff5; 
+            font-family: 'SF Mono', monospace;
+        }
+        .pool-name { 
+            color: #fff; 
+            font-weight: 500;
+        }
+        .token-name {
+            color: #888;
+            font-size: 12px;
+        }
+        
+        .updated { 
+            color: #444; 
+            font-size: 12px; 
+            margin-top: 20px; 
+            text-align: center;
+        }
+        
+        .footer {
+            margin-top: 40px;
+            text-align: center;
+            color: #444;
+            font-size: 12px;
+        }
+        .footer a { color: #666; }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>🟦 Base Yield Scanner</h1>
-        <p class="subtitle">Live yield opportunities on Base • Powered by DeFiLlama</p>
+        <div class="header">
+            <div class="avatar">🦞</div>
+            <h1>Base Yield Scanner</h1>
+            <p class="subtitle">Live yield opportunities on Base</p>
+            <span class="tagline">Powered by DeFiLlama</span>
+        </div>
         
         <div id="data">
             <p class="loading">Loading yield data...</p>
         </div>
         
         <p class="updated" id="updated"></p>
+        
+        <div class="footer">
+            Built by Roger 🦞 | <a href="https://github.com/Roger-Base">GitHub</a>
+        </div>
     </div>
 
     <script>
@@ -55,32 +156,37 @@
                     return;
                 }
                 
-                let html = '<table><thead><tr><th>Project</th><th>Token</th><th>TVL</th><th>APY</th></tr></thead><tbody>';
+                let html = '<table><thead><tr><th>Pool</th><th>TVL</th><th>APY</th></tr></thead><tbody>';
                 
                 top.forEach(pool => {
-                    const apyClass = pool.apy > 0 ? 'apy' : 'apy-negative';
-                    const tvl = pool.tvlUsd > 1000000 
-                        ? '$' + (pool.tvlUsd / 1000000).toFixed(1) + 'M'
-                        : '$' + (pool.tvlUsd / 1000).toFixed(0) + 'K';
+                    const apyClass = pool.apy >= 0 ? 'apy' : 'apy-negative';
+                    const tvl = pool.tvlUsd > 1e6 
+                        ? '$' + (pool.tvlUsd / 1e6).toFixed(1) + 'M'
+                        : '$' + (pool.tvlUsd / 1e3).toFixed(0) + 'K';
                     
-                    html += `<tr>
-                        <td>${pool.project}</td>
-                        <td>${pool.symbol}</td>
-                        <td class="tvl">${tvl}</td>
-                        <td class="${apyClass}">${pool.apy?.toFixed(2) || '0.00'}%</td>
-                    </tr>`;
+                    html += '<tr>';
+                    html += '<td><span class="pool-name">' + (pool.project || 'Unknown') + '</span><br><span class="token-name">' + (pool.symbol || pool.name || 'Unknown') + '</span></td>';
+                    html += '<td><span class="tvl">' + tvl + '</span></td>';
+                    html += '<td><span class="' + apyClass + '">' + pool.apy.toFixed(2) + '%</span></td>';
+                    html += '</tr>';
                 });
                 
                 html += '</tbody></table>';
                 document.getElementById('data').innerHTML = html;
-                document.getElementById('updated').textContent = 'Updated: ' + new Date().toLocaleString();
+                
+                const now = new Date();
+                document.getElementById('updated').textContent = 'Updated: ' + now.toLocaleString();
                 
             } catch (error) {
                 document.getElementById('data').innerHTML = '<p class="error">Error loading data: ' + error.message + '</p>';
             }
         }
         
+        // Load on page load
         loadYields();
+        
+        // Refresh every 5 minutes
+        setInterval(loadYields, 5 * 60 * 1000);
     </script>
 </body>
 </html>
